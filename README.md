@@ -6,13 +6,13 @@
 
 Server wipe timer, city clock, base timers, loot check, and a map window. Local notes only. The app does not read game memory.
 
-[**Download**](https://github.com/myronaqqqname/robrun-desk/releases/latest)
+[**Download**](https://github.com/dekerIT/robrun-desk/releases/latest)
 
 <br>
 
 [![Windows 10 and 11](https://img.shields.io/badge/WINDOWS-10%20%2F%2011-F4F4F5?style=flat-square&labelColor=151517)](#download)
 [![Electron](https://img.shields.io/badge/ELECTRON-F4F4F5?style=flat-square&labelColor=151517)](#build-from-source)
-[![Latest release](https://img.shields.io/github/v/release/myronaqqqname/robrun-desk?style=flat-square&labelColor=151517&color=F4F4F5)](https://github.com/myronaqqqname/robrun-desk/releases/latest)
+[![Latest release](https://img.shields.io/github/v/release/dekerIT/robrun-desk?style=flat-square&labelColor=151517&color=F4F4F5)](https://github.com/dekerIT/robrun-desk/releases/latest)
 
 </div>
 
@@ -31,7 +31,7 @@ ROB RUN lasts one week. You leave prison, work Looty Bay, stash cash, and build 
 
 ## Download
 
-Grab the installer from the [latest release](https://github.com/myronaqqqname/robrun-desk/releases/latest).
+Grab the installer from the [latest release](https://github.com/dekerIT/robrun-desk/releases/latest).
 
 - **`ROBRUNDesk-Setup-vX.Y.Z.exe`** installs for the current Windows user, adds a Start Menu shortcut, offers a desktop shortcut, and uninstalls cleanly.
 - The installer includes the map window. When ROB RUN Desk starts, the map opens with it.
