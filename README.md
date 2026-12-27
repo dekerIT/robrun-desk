@@ -26,13 +26,19 @@ Server wipe timer, city clock, base timers, loot check, and a map window. Local 
 
 ROB RUN lasts one week. You leave prison, work Looty Bay, stash cash, and build in the desert before the federal raid. ROB RUN Desk keeps that week on screen: when the server opened, how long you have been in the city, which base jobs are ready, and which collection pieces to keep.
 
+## Screenshots
+
 <p align="center">
-  <img src="src/renderer/public/scenes/shot-9.jpg" width="49%" alt="State map with the city on the right and desert plots on the left">
-  <img src="src/renderer/public/scenes/shot-2.jpg" width="49%" alt="Prison, where a run on the server begins">
+  <img src="docs/assets/screens/week.png" width="49%" alt="Week page with the server wipe timer">
+  <img src="docs/assets/screens/city.png" width="49%" alt="City clock for a Looty Bay run">
 </p>
 <p align="center">
-  <img src="src/renderer/public/scenes/shot-0.jpg" width="49%" alt="Bank robbery with masks, bags, and cash on the counter">
-  <img src="src/renderer/public/scenes/shot-3.jpg" width="49%" alt="Desert base with workbenches">
+  <img src="docs/assets/screens/base.png" width="49%" alt="Base timers and job presets">
+  <img src="docs/assets/screens/loot.png" width="49%" alt="Loot bag and collection sets">
+</p>
+<p align="center">
+  <img src="docs/assets/screens/journal.png" width="49%" alt="Journal for notes after a city run">
+  <img src="docs/assets/screens/timer.png" width="49%" alt="Floating timer window with pin and opacity controls">
 </p>
 
 ## Download
