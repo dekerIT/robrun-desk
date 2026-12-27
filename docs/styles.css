@@ -1,0 +1,301 @@
+:root {
+  color-scheme: dark;
+  --deep: #0f0f10;
+  --bg: #141415;
+  --card: #19191b;
+  --raised: #232325;
+  --line: rgba(237, 237, 237, 0.08);
+  --text: #ededed;
+  --secondary: #a1a1a6;
+  --muted: #85858b;
+  --accent: #e07a45;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: "IBM Plex Sans", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(1200px 500px at 80% -10%, rgba(224, 122, 69, 0.12), transparent 55%),
+    var(--bg);
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.top,
+main,
+footer {
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 22px 0;
+}
+
+.brand,
+.top nav,
+.hero-actions,
+.chips,
+footer {
+  display: flex;
+  align-items: center;
+}
+
+.brand {
+  gap: 12px;
+  font-weight: 500;
+}
+
+.brand img,
+footer img {
+  border-radius: 10px;
+}
+
+.top nav {
+  gap: 18px;
+  color: var(--secondary);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #1a100c;
+  font-weight: 600;
+}
+
+.btn-lg {
+  min-height: 48px;
+  padding: 0 20px;
+}
+
+.ghost {
+  color: var(--secondary);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+  gap: 40px;
+  align-items: center;
+  padding: 28px 0 56px;
+}
+
+.kicker {
+  margin: 0 0 12px;
+  color: var(--accent);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  max-width: 12ch;
+  font-size: clamp(40px, 6vw, 68px);
+  line-height: 0.95;
+  font-weight: 600;
+}
+
+.lead,
+.rating-panel p,
+.features p,
+footer p {
+  color: var(--secondary);
+  line-height: 1.55;
+}
+
+.lead {
+  max-width: 42ch;
+  margin-top: 18px;
+  font-size: 18px;
+}
+
+.hero-actions {
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.chips {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 14px;
+}
+
+.chips span {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--muted);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.hero-art {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--deep);
+}
+
+.hero-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  aspect-ratio: 16 / 10;
+}
+
+.panel,
+.features article {
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.rating-panel {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 32px;
+  padding: 28px;
+  border-radius: 24px;
+}
+
+.rating-panel h2 {
+  margin-bottom: 12px;
+  font-size: 28px;
+}
+
+.facts {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+}
+
+.facts div {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.facts div:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.facts dt {
+  color: var(--muted);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.facts dd {
+  margin: 6px 0 0;
+}
+
+.facts small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+}
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: 28px 0;
+}
+
+.features article {
+  padding: 20px;
+  border-radius: 18px;
+}
+
+.features h3 {
+  margin-bottom: 8px;
+  font-size: 18px;
+}
+
+.shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding-bottom: 40px;
+}
+
+.shots img {
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+footer {
+  gap: 12px;
+  padding: 0 0 36px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@media (max-width: 860px) {
+  .hero,
+  .rating-panel,
+  .features,
+  .shots {
+    grid-template-columns: 1fr;
+  }
+
+  .top {
+    flex-wrap: wrap;
+  }
+
+  h1 {
+    max-width: none;
+  }
+
+  .shots img {
+    height: 200px;
+  }
+}

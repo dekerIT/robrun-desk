@@ -1,12 +1,18 @@
 <div align="center">
 
+<img src="docs/assets/icon.jpg" width="96" alt="ROB RUN Desk icon" />
+
 # ROB RUN DESK
 
 ### The Windows desk for a ROB RUN week.
 
 Server wipe timer, city clock, base timers, loot check, and a map window. Local notes only. The app does not read game memory.
 
+**Game:** ROB RUN · **Category:** Crime sandbox / MMO · **Age rating:** 18+
+
 [**Download**](https://github.com/dekerIT/robrun-desk/releases/latest)
+·
+[**Landing page**](https://dekerit.github.io/robrun-desk/)
 
 <br>
 
