@@ -2,9 +2,16 @@ $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
 $electronDist = Join-Path $root "node_modules\electron\dist"
+$electronInstall = Join-Path $root "node_modules\electron\install.js"
 $outDir = Join-Path $root "dist-win\win-unpacked"
 $appDir = Join-Path $outDir "resources\app"
 
+if (-not (Test-Path -LiteralPath (Join-Path $electronDist "electron.exe"))) {
+  if (-not (Test-Path -LiteralPath $electronInstall)) {
+    throw "Electron runtime not found at $electronDist"
+  }
+  node $electronInstall
+}
 if (-not (Test-Path -LiteralPath (Join-Path $electronDist "electron.exe"))) {
   throw "Electron runtime not found at $electronDist"
 }

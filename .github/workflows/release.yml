@@ -22,6 +22,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Download Electron runtime
+        run: node node_modules/electron/install.js
       - name: Pack Windows app
         run: npm run pack
       - name: Install Inno Setup
