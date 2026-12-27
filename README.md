@@ -1,0 +1,84 @@
+<div align="center">
+
+# ROB RUN DESK
+
+### The Windows desk for a ROB RUN week.
+
+Server wipe timer, city clock, base timers, loot check, and a map window. Local notes only. The app does not read game memory.
+
+[**Download**](https://github.com/myronaqqqname/robrun-desk/releases/latest)
+
+<br>
+
+[![Windows 10 and 11](https://img.shields.io/badge/WINDOWS-10%20%2F%2011-F4F4F5?style=flat-square&labelColor=151517)](#download)
+[![Electron](https://img.shields.io/badge/ELECTRON-F4F4F5?style=flat-square&labelColor=151517)](#build-from-source)
+[![Latest release](https://img.shields.io/github/v/release/myronaqqqname/robrun-desk?style=flat-square&labelColor=151517&color=F4F4F5)](https://github.com/myronaqqqname/robrun-desk/releases/latest)
+
+</div>
+
+---
+
+ROB RUN lasts one week. You leave prison, work Looty Bay, stash cash, and build in the desert before the federal raid. ROB RUN Desk keeps that week on screen: when the server opened, how long you have been in the city, which base jobs are ready, and which collection pieces to keep.
+
+<p align="center">
+  <img src="src/renderer/public/scenes/shot-9.jpg" width="49%" alt="State map with the city on the right and desert plots on the left">
+  <img src="src/renderer/public/scenes/shot-2.jpg" width="49%" alt="Prison, where a run on the server begins">
+</p>
+<p align="center">
+  <img src="src/renderer/public/scenes/shot-0.jpg" width="49%" alt="Bank robbery with masks, bags, and cash on the counter">
+  <img src="src/renderer/public/scenes/shot-3.jpg" width="49%" alt="Desert base with workbenches">
+</p>
+
+## Download
+
+Grab the installer from the [latest release](https://github.com/myronaqqqname/robrun-desk/releases/latest).
+
+- **`ROBRUNDesk-Setup-vX.Y.Z.exe`** installs for the current Windows user, adds a Start Menu shortcut, offers a desktop shortcut, and uninstalls cleanly.
+- The installer includes the map window. When ROB RUN Desk starts, the map opens with it.
+
+## What you can do
+
+- **Week.** Set when your server opened. The desk counts the seven-day federal raid and shows Europe `17:00 UTC` and US East `8:00 PM Eastern` windows in your local time.
+- **City.** A 40-minute clock from the moment you enter Looty Bay, with a warning in the last 5 minutes. Criminal, police, and civilian each get a short reminder.
+- **Base.** Start grow, cargo, crate, safe, contraband, reactor, and freezer timers. Ready jobs can sit in a separate timer window that you can drag, pin, and fade.
+- **Loot.** Search items by picture and English name. Collection pieces stay marked so they are not sold to the fence one by one.
+- **Journal.** A short note after a run, if you want one.
+- **Map.** The bundled map window starts with the desk and closes with it.
+
+## Get started
+
+1. Install ROB RUN Desk and open it.
+2. On **Week**, set when your server opened.
+3. Before a city run, check the leave list and start the city clock when you enter.
+4. On **Base**, tap a preset when you plant a bush or load cargo. Use **Timer window** if you want the countdowns on top of the game.
+
+## Build from source
+
+Windows, Node.js, and Inno Setup 6.
+
+```powershell
+npm install
+npm run dev
+```
+
+```powershell
+npm run installer
+```
+
+The setup file is written to `artifacts/ROBRUNDesk-Setup-v1.0.0.exe`.
+
+`maps-api/maps-api.exe` is stored with Git LFS.
+
+## Release
+
+Push a tag such as `v1.0.0`. GitHub Actions builds the Inno Setup installer and attaches it to the release.
+
+## Data and privacy
+
+- Notes, timers, bag, and journal stay on this PC in local storage.
+- The desk does not read game memory, inject into the client, or show other players.
+- Collection prices and timer lengths are community numbers and can drift after a patch.
+
+## Disclaimer
+
+ROB RUN Desk is an independent fan project. It is not affiliated with Kefir or ROB RUN. Game names and images belong to their owners.

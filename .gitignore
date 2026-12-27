@@ -1,0 +1,9 @@
+node_modules
+out
+dist
+release
+pack
+dist-win
+artifacts
+.tools
+*.log
