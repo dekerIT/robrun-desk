@@ -9,6 +9,7 @@ declare global {
       closeOverlay: () => Promise<boolean>;
       setOverlayOpacity: (value: number) => Promise<number>;
       setOverlayPinned: (pinned: boolean) => Promise<boolean>;
+      setOverlaySize: (height: number) => Promise<boolean>;
     };
   }
 }

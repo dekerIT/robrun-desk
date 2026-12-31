@@ -1,18 +1,34 @@
-import { app, BrowserWindow, ipcMain, Notification, shell } from "electron";
+import { app, BrowserWindow, globalShortcut, ipcMain, Notification, screen, shell } from "electron";
 import { spawn, type ChildProcess } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+
+app.commandLine.appendSwitch("lang", "en-US");
+app.setAppUserModelId("com.robrundesk.desk");
+
+function appIcon(): string {
+  const candidates = [
+    join(__dirname, "../../assets/icon.ico"),
+    join(process.resourcesPath, "app", "assets", "icon.ico"),
+    join(app.getAppPath(), "assets", "icon.ico"),
+  ];
+  return candidates.find((path) => existsSync(path)) ?? candidates[0];
+}
+
+const OVERLAY_WIDTH = 300;
+const OVERLAY_HOTKEY = "F8";
 
 let mainWindow: BrowserWindow | null = null;
 let overlayWindow: BrowserWindow | null = null;
+let overlayPlaced = false;
 let mapProcess: ChildProcess | null = null;
 
 function resolveMapExe(): string | null {
   const candidates = [
-    join(process.resourcesPath, "..", "maps-api", "maps-api.exe"),
-    join(__dirname, "../../maps-api/maps-api.exe"),
-    join(app.getAppPath(), "maps-api", "maps-api.exe"),
-    join(process.cwd(), "maps-api", "maps-api.exe"),
+    join(process.resourcesPath, "..", "3dmap", "3dmap-test.exe"),
+    join(__dirname, "../../3dmap/3dmap-test.exe"),
+    join(app.getAppPath(), "3dmap", "3dmap-test.exe"),
+    join(process.cwd(), "3dmap", "3dmap-test.exe"),
   ];
   return candidates.find((path) => existsSync(path)) ?? null;
 }
@@ -37,6 +53,8 @@ function stopMapWindow(): void {
   mapProcess = null;
 }
 
+type OverlayPlace = { x: number; y: number };
+
 function rendererUrl(overlay = false): string | null {
   if (!process.env.ELECTRON_RENDERER_URL) return null;
   const url = new URL(process.env.ELECTRON_RENDERER_URL);
@@ -53,6 +71,43 @@ function loadRenderer(window: BrowserWindow, overlay = false): void {
   void window.loadFile(join(__dirname, "../renderer/index.html"), overlay ? { query: { overlay: "1" } } : undefined);
 }
 
+function overlayPlacePath(): string {
+  return join(app.getPath("userData"), "overlay-place.json");
+}
+
+function readOverlayPlace(): OverlayPlace | null {
+  try {
+    const path = overlayPlacePath();
+    if (!existsSync(path)) return null;
+    const saved = JSON.parse(readFileSync(path, "utf8")) as OverlayPlace;
+    if (!Number.isFinite(saved.x) || !Number.isFinite(saved.y)) return null;
+    return { x: Math.round(saved.x), y: Math.round(saved.y) };
+  } catch {
+    return null;
+  }
+}
+
+function clampOverlayPlace(place: OverlayPlace, height: number): OverlayPlace {
+  const area = screen.getDisplayNearestPoint(place).workArea;
+  const maxX = area.x + Math.max(0, area.width - OVERLAY_WIDTH);
+  const maxY = area.y + Math.max(0, area.height - height);
+  return {
+    x: Math.min(Math.max(place.x, area.x), maxX),
+    y: Math.min(Math.max(place.y, area.y), maxY),
+  };
+}
+
+function defaultOverlayPlace(height: number): OverlayPlace {
+  const area = screen.getPrimaryDisplay().workArea;
+  return clampOverlayPlace({ x: area.x + area.width - OVERLAY_WIDTH - 16, y: area.y + 16 }, height);
+}
+
+function saveOverlayPlace(): void {
+  if (!overlayWindow || overlayWindow.isDestroyed() || !overlayPlaced) return;
+  const [x, y] = overlayWindow.getPosition();
+  writeFileSync(overlayPlacePath(), JSON.stringify({ x, y }));
+}
+
 function createWindow(): void {
   mainWindow = new BrowserWindow({
     width: 1280,
@@ -62,6 +117,7 @@ function createWindow(): void {
     backgroundColor: "#141415",
     autoHideMenuBar: true,
     title: "ROB RUN Desk",
+    icon: appIcon(),
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
       contextIsolation: true,
@@ -83,25 +139,33 @@ function createWindow(): void {
   loadRenderer(mainWindow);
 }
 
-function createOverlay(): BrowserWindow {
+function createOverlay(focus = true): BrowserWindow {
   if (overlayWindow && !overlayWindow.isDestroyed()) {
-    overlayWindow.show();
-    overlayWindow.focus();
+    if (focus) overlayWindow.show();
+    else overlayWindow.showInactive();
+    if (focus) overlayWindow.focus();
     return overlayWindow;
   }
 
+  const height = 56;
+  const place = clampOverlayPlace(readOverlayPlace() ?? defaultOverlayPlace(height), height);
+  overlayPlaced = false;
   overlayWindow = new BrowserWindow({
-    width: 320,
-    height: 420,
-    minWidth: 260,
-    minHeight: 220,
+    width: OVERLAY_WIDTH,
+    height,
+    x: place.x,
+    y: place.y,
     frame: false,
     transparent: true,
     alwaysOnTop: true,
-    resizable: true,
-    skipTaskbar: false,
+    resizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: true,
+    hasShadow: false,
     backgroundColor: "#00000000",
     title: "ROB RUN Timers",
+    icon: appIcon(),
     webPreferences: {
       preload: join(__dirname, "../preload/index.js"),
       contextIsolation: true,
@@ -115,11 +179,27 @@ function createOverlay(): BrowserWindow {
   overlayWindow.on("page-title-updated", (event) => {
     event.preventDefault();
   });
+  overlayWindow.on("moved", () => {
+    saveOverlayPlace();
+  });
   overlayWindow.on("closed", () => {
     overlayWindow = null;
+    overlayPlaced = false;
+  });
+  overlayWindow.once("show", () => {
+    overlayPlaced = true;
   });
   loadRenderer(overlayWindow, true);
+  if (!focus) overlayWindow.showInactive();
   return overlayWindow;
+}
+
+function toggleOverlay(): void {
+  if (overlayWindow && !overlayWindow.isDestroyed() && overlayWindow.isVisible()) {
+    overlayWindow.hide();
+    return;
+  }
+  createOverlay(false);
 }
 
 app.whenReady().then(() => {
@@ -136,12 +216,12 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle("desk:overlay-open", () => {
-    createOverlay();
+    createOverlay(true);
     return true;
   });
 
   ipcMain.handle("desk:overlay-close", () => {
-    overlayWindow?.close();
+    overlayWindow?.hide();
     return true;
   });
 
@@ -156,8 +236,18 @@ app.whenReady().then(() => {
     return overlayWindow?.isAlwaysOnTop() ?? false;
   });
 
+  ipcMain.handle("desk:overlay-size", (_event, height: number) => {
+    if (!overlayWindow || overlayWindow.isDestroyed()) return false;
+    const nextHeight = Math.min(320, Math.max(48, Math.round(Number(height) || 56)));
+    const [x, y] = overlayWindow.getPosition();
+    const place = clampOverlayPlace({ x, y }, nextHeight);
+    overlayWindow.setBounds({ x: place.x, y: place.y, width: OVERLAY_WIDTH, height: nextHeight });
+    return true;
+  });
+
   createWindow();
   startMapWindow();
+  globalShortcut.register(OVERLAY_HOTKEY, toggleOverlay);
 
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
@@ -167,6 +257,10 @@ app.whenReady().then(() => {
 
 app.on("before-quit", () => {
   stopMapWindow();
+});
+
+app.on("will-quit", () => {
+  globalShortcut.unregisterAll();
 });
 
 app.on("window-all-closed", () => {

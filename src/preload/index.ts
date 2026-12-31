@@ -7,4 +7,5 @@ contextBridge.exposeInMainWorld("desk", {
   closeOverlay: () => ipcRenderer.invoke("desk:overlay-close"),
   setOverlayOpacity: (value: number) => ipcRenderer.invoke("desk:overlay-opacity", value),
   setOverlayPinned: (pinned: boolean) => ipcRenderer.invoke("desk:overlay-pinned", pinned),
+  setOverlaySize: (height: number) => ipcRenderer.invoke("desk:overlay-size", height),
 });

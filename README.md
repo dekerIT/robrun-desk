@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="docs/assets/icon.jpg" width="96" alt="ROB RUN Desk icon" />
+<img src="assets/icon.png" width="96" alt="ROB RUN Desk icon" />
 
 # ROB RUN DESK
 
 ### The Windows desk for a ROB RUN week.
 
-Server wipe timer, city clock, base timers, loot check, and a map window. Local notes only. The app does not read game memory.
+Server wipe timer, city clock, base timers, loot check, and a 3D map of Looty Bay. Local notes only. The app does not read game memory.
 
 **Game:** ROB RUN · **Category:** Crime sandbox / MMO · **Age rating:** 18+
 
@@ -38,7 +38,11 @@ ROB RUN lasts one week. You leave prison, work Looty Bay, stash cash, and build 
 </p>
 <p align="center">
   <img src="docs/assets/screens/journal.png" width="49%" alt="Journal for notes after a city run">
-  <img src="docs/assets/screens/timer.png" width="49%" alt="Floating timer window with pin and opacity controls">
+  <img src="docs/assets/screens/settings.png" width="49%" alt="Settings for the timer strip, opacity, and alerts">
+</p>
+<p align="center">
+  <img src="docs/assets/screens/timer.png" width="49%" alt="Compact timer strip over the game">
+  <img src="docs/assets/screens/map.png" width="49%" alt="3D map of Looty Bay">
 </p>
 
 ## Download
@@ -46,23 +50,24 @@ ROB RUN lasts one week. You leave prison, work Looty Bay, stash cash, and build 
 Grab the installer from the [latest release](https://github.com/dekerIT/robrun-desk/releases/latest).
 
 - **`ROBRUNDesk-Setup-vX.Y.Z.exe`** installs for the current Windows user, adds a Start Menu shortcut, offers a desktop shortcut, and uninstalls cleanly.
-- The installer includes the map window. When ROB RUN Desk starts, the map opens with it.
+- The installer includes the 3D map. When ROB RUN Desk starts, the map opens with it.
 
 ## What you can do
 
 - **Week.** Set when your server opened. The desk counts the seven-day federal raid and shows Europe `17:00 UTC` and US East `8:00 PM Eastern` windows in your local time.
 - **City.** A 40-minute clock from the moment you enter Looty Bay, with a warning in the last 5 minutes. Criminal, police, and civilian each get a short reminder.
-- **Base.** Start grow, cargo, crate, safe, contraband, reactor, and freezer timers. Ready jobs can sit in a separate timer window that you can drag, pin, and fade.
+- **Base.** Start grow, cargo, crate, safe, contraband, reactor, and freezer timers. Ready jobs sit in a compact timer strip that you can drag, pin, and fade. F8 hides or shows it.
 - **Loot.** Search items by picture and English name. Collection pieces stay marked so they are not sold to the fence one by one.
 - **Journal.** A short note after a run, if you want one.
-- **Map.** The bundled map window starts with the desk and closes with it.
+- **Settings.** Change the timer strip opacity, pin, and the main window always-on-top option.
+- **Map.** The bundled 3D map of Looty Bay starts with the desk and closes with it.
 
 ## Get started
 
 1. Install ROB RUN Desk and open it.
 2. On **Week**, set when your server opened.
 3. Before a city run, check the leave list and start the city clock when you enter.
-4. On **Base**, tap a preset when you plant a bush or load cargo. Use **Timer window** if you want the countdowns on top of the game.
+4. On **Base**, tap a preset when you plant a bush or load cargo. Use **Timer window** or F8 if you want the countdowns on top of the game. Opacity is in **Settings**.
 
 ## Build from source
 
@@ -77,13 +82,13 @@ npm run dev
 npm run installer
 ```
 
-The setup file is written to `artifacts/ROBRUNDesk-Setup-v1.0.0.exe`.
+The setup file is written to `artifacts/ROBRUNDesk-Setup-v1.1.0.exe`.
 
-`maps-api/maps-api.exe` is stored with Git LFS.
+`3dmap/3dmap-test.exe` is stored with Git LFS.
 
 ## Release
 
-Push a tag such as `v1.0.0`. GitHub Actions builds the Inno Setup installer and attaches it to the release.
+Push a tag such as `v1.1.0`. GitHub Actions builds the Inno Setup installer and attaches it to the release.
 
 ## Data and privacy
 

@@ -18,7 +18,7 @@ if (-not (Test-Path -LiteralPath (Join-Path $electronDist "electron.exe"))) {
 if (-not (Test-Path -LiteralPath (Join-Path $root "out\main\index.js"))) {
   throw "Built app not found. Run npm run build first."
 }
-$mapExe = Join-Path $root "maps-api\maps-api.exe"
+$mapExe = Join-Path $root "3dmap\3dmap-test.exe"
 if (-not (Test-Path -LiteralPath $mapExe)) {
   throw "Map app not found at $mapExe"
 }
@@ -41,10 +41,17 @@ if (Test-Path -LiteralPath (Join-Path $appDir "out")) {
 }
 Copy-Item -LiteralPath (Join-Path $root "out") -Destination (Join-Path $appDir "out") -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $root "package.json") -Destination (Join-Path $appDir "package.json") -Force
+$icon = Join-Path $root "assets\icon.ico"
+if (-not (Test-Path -LiteralPath $icon)) {
+  throw "App icon not found at $icon"
+}
+$assetDir = Join-Path $appDir "assets"
+New-Item -ItemType Directory -Path $assetDir -Force | Out-Null
+Copy-Item -LiteralPath $icon -Destination (Join-Path $assetDir "icon.ico") -Force
 
-$mapDest = Join-Path $outDir "maps-api"
+$mapDest = Join-Path $outDir "3dmap"
 New-Item -ItemType Directory -Path $mapDest -Force | Out-Null
-Copy-Item -LiteralPath $mapExe -Destination (Join-Path $mapDest "maps-api.exe") -Force
+Copy-Item -LiteralPath $mapExe -Destination (Join-Path $mapDest "3dmap-test.exe") -Force
 
 $packedRootFile = Join-Path $root "dist-win\packed-root.txt"
 New-Item -ItemType Directory -Path (Join-Path $root "dist-win") -Force | Out-Null
@@ -57,6 +64,11 @@ if (Test-Path -LiteralPath $electronExe) {
     Remove-Item -LiteralPath $appExe -Force
   }
   Rename-Item -LiteralPath $electronExe -NewName "ROB RUN Desk.exe"
+}
+
+node (Join-Path $root "scripts\set-icon.mjs") $appExe $icon
+if ($LASTEXITCODE -ne 0) {
+  throw "Failed to set the app icon on $appExe"
 }
 
 Write-Host "Packed app: $appExe"

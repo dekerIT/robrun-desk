@@ -4,6 +4,7 @@ import { CRATE_LABEL } from "./data/collections";
 import { canonicalName, labelForName, searchItems } from "./data/items";
 import { findSets, judgeItem, setProgress } from "./lib/loot";
 import { ItemIcon, ItemLabel, Scene } from "./ui/Media";
+import { readOverlayOpacity, readOverlayPinned, writeOverlayOpacity, writeOverlayPinned } from "./lib/overlay";
 import { loadState, saveState, type CityRole, type DeskState, type JournalEntry } from "./lib/store";
 import {
   CITY_LIMIT_MS,
@@ -16,7 +17,7 @@ import {
   serverProgress,
 } from "./lib/time";
 
-type Page = "week" | "city" | "base" | "loot" | "journal";
+type Page = "week" | "city" | "base" | "loot" | "journal" | "settings";
 
 const PAGES: { id: Page; label: string }[] = [
   { id: "week", label: "Week" },
@@ -24,6 +25,7 @@ const PAGES: { id: Page; label: string }[] = [
   { id: "base", label: "Base" },
   { id: "loot", label: "Loot" },
   { id: "journal", label: "Journal" },
+  { id: "settings", label: "Settings" },
 ];
 
 const OUTCOMES: { id: JournalEntry["outcome"]; label: string }[] = [
@@ -64,6 +66,12 @@ const ICONS: Record<Page, ReactNode> = {
       <path d="M10 9h6M10 13h4" />
     </>
   ),
+  settings: (
+    <>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" />
+    </>
+  ),
 };
 
 function Icon({ page }: { page: Page }) {
@@ -98,6 +106,8 @@ export function App() {
   const [journalNote, setJournalNote] = useState("");
   const [journalLoot, setJournalLoot] = useState(0);
   const [journalOutcome, setJournalOutcome] = useState<JournalEntry["outcome"]>("escaped");
+  const [overlayOpacity, setOverlayOpacity] = useState(readOverlayOpacity);
+  const [overlayPinned, setOverlayPinned] = useState(readOverlayPinned);
 
   useEffect(() => {
     saveState(state);
@@ -111,6 +121,15 @@ export function App() {
   useEffect(() => {
     void window.desk?.setAlwaysOnTop(state.alwaysOnTop);
   }, [state.alwaysOnTop]);
+
+  useEffect(() => {
+    const sync = () => {
+      setOverlayOpacity(readOverlayOpacity());
+      setOverlayPinned(readOverlayPinned());
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
 
   const week = serverProgress(state.serverOpenedAt, now);
   const goal = GOALS.find((item) => item.id === state.goalId) ?? GOALS[0];
@@ -134,6 +153,14 @@ export function App() {
       }
     }
   }, [now, state.timers]);
+
+  useEffect(() => {
+    if (!week || week.overdue || week.left > 60 * 60 * 1000 || !state.serverOpenedAt) return;
+    const key = `robrun-desk-wipe-alert:${state.serverOpenedAt}`;
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, "1");
+    void window.desk?.notify("ROB RUN Desk", `Wipe in ${formatDuration(week.left)}`);
+  }, [week, state.serverOpenedAt]);
 
   function patch(partial: Partial<DeskState>) {
     setState((current) => ({ ...current, ...partial }));
@@ -184,22 +211,12 @@ export function App() {
         <button className="ghost overlay-open" onClick={() => void window.desk?.openOverlay()}>
           Timer window
         </button>
-
         {cityLeft !== null && (
           <button className={cityWarn || cityLeft <= 0 ? "rail-clock warn" : "rail-clock"} onClick={() => setPage("city")}>
             <span>City</span>
             <strong>{formatClock(cityLeft)}</strong>
           </button>
         )}
-
-        <label className="pin">
-          <input
-            type="checkbox"
-            checked={state.alwaysOnTop}
-            onChange={(event) => patch({ alwaysOnTop: event.target.checked })}
-          />
-          Always on top
-        </label>
       </aside>
 
       <main className="stage">
@@ -235,6 +252,7 @@ export function App() {
                   Opened at
                   <input
                     type="datetime-local"
+                    lang="en-US"
                     value={state.serverOpenedAt}
                     onChange={(event) => patch({ serverOpenedAt: event.target.value })}
                   />
@@ -683,6 +701,73 @@ export function App() {
                   ))}
                 </ul>
               )}
+            </article>
+          </section>
+        )}
+
+        {page === "settings" && (
+          <section className="page">
+            <header className="hero compact">
+              <div>
+                <h2>Settings</h2>
+                <p className="lead">Timer strip, window, and alerts</p>
+              </div>
+            </header>
+
+            <article className="panel settings-panel">
+              <h3>Timer window</h3>
+              <label className="setting">
+                <span>
+                  Opacity
+                  <em>{Math.round(overlayOpacity * 100)}%</em>
+                </span>
+                <input
+                  type="range"
+                  min={35}
+                  max={100}
+                  value={Math.round(overlayOpacity * 100)}
+                  onChange={(event) => {
+                    const opacity = writeOverlayOpacity(Number(event.target.value) / 100);
+                    setOverlayOpacity(opacity);
+                    void window.desk?.setOverlayOpacity(opacity);
+                  }}
+                />
+              </label>
+              <label className="setting check">
+                <input
+                  type="checkbox"
+                  checked={overlayPinned}
+                  onChange={(event) => {
+                    const pinned = writeOverlayPinned(event.target.checked);
+                    setOverlayPinned(pinned);
+                    void window.desk?.setOverlayPinned(pinned);
+                  }}
+                />
+                <span>
+                  Keep the timer above the game
+                  <em>Pin holds the strip on top so it stays visible over ROB RUN</em>
+                </span>
+              </label>
+              <p className="hint">F8 hides or shows the timer strip. Drag the strip to move it. The position is remembered.</p>
+              <button className="primary" onClick={() => void window.desk?.openOverlay()}>
+                Open timer window
+              </button>
+            </article>
+
+            <article className="panel settings-panel">
+              <h3>Desk window</h3>
+              <label className="setting check">
+                <input
+                  type="checkbox"
+                  checked={state.alwaysOnTop}
+                  onChange={(event) => patch({ alwaysOnTop: event.target.checked })}
+                />
+                <span>
+                  Always on top
+                  <em>Keeps the main ROB RUN Desk window above other apps</em>
+                </span>
+              </label>
+              <p className="hint">A base timer sends a notification when it is ready. A wipe notification appears once, when less than an hour is left.</p>
             </article>
           </section>
         )}

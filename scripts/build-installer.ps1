@@ -28,7 +28,7 @@ $unpacked = Join-Path $packedRoot "ROB RUN Desk.exe"
 if (-not (Test-Path -LiteralPath $unpacked)) {
   throw "Packed app not found at $unpacked. Run npm run pack first."
 }
-$packedMap = Join-Path $packedRoot "maps-api\maps-api.exe"
+$packedMap = Join-Path $packedRoot "3dmap\3dmap-test.exe"
 if (-not (Test-Path -LiteralPath $packedMap)) {
   throw "Packed map app not found at $packedMap. Run npm run pack first."
 }
